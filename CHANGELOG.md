@@ -2,6 +2,137 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.45.0
+
+**Release date:** 2026-09-01
+
+This release comes with a new Azure Monitor Workspace metrics provider,
+improvements to service reconciliation, and fixes for custom External Metrics
+provider authentication.
+
+Additionally, a bug which made port discovery incompatible with Linkerd has
+been fixed.
+
+#### Improvements
+- Add Azure Monitor Workspace metrics provider
+  [#1954](https://github.com/fluxcd/flagger/pull/1954)
+- Exclude Linkerd proxy sidecar ports from workload port discovery
+  [#1955](https://github.com/fluxcd/flagger/pull/1955)
+- Update Go dependencies
+  [#1958](https://github.com/fluxcd/flagger/pull/1958)
+
+#### Fixes
+- Reconcile Kubernetes Service trafficDistribution updates
+  [#1943](https://github.com/fluxcd/flagger/pull/1943)
+- Build clean externalmetrics client config for custom provider addresses
+  [#1957](https://github.com/fluxcd/flagger/pull/1957)
+
+## 1.44.0
+
+**Release date:** 2026-07-14
+
+This release comes with Gateway API and Istio traffic policy enhancements,
+Kubernetes 1.36 support, and fixes for rollout promotion and finalization.
+
+Flagger now supports configuring the Gateway API `backendRequest` timeout with
+the new `.spec.service.backendTimeout` field. This complements the existing
+`.spec.service.timeout` field, which configures the overall HTTPRoute request
+timeout.
+
+Istio outlier detection support has been extended with
+`splitExternalLocalOriginErrors` and `consecutiveLocalOriginFailures`, allowing
+users to configure ejection behavior for locally-originated failures separately
+from upstream 5xx responses.
+
+This release is built with Go 1.26. The Kubernetes dependencies have been updated
+to 1.36, and the deprecated `autoscaling/v2beta2` HorizontalPodAutoscaler
+fallback has been removed.
+
+#### Improvements
+- Add support for Istio splitExternalLocalOriginErrors and consecutiveLocalOriginFailures
+  [#1907](https://github.com/fluxcd/flagger/pull/1907)
+- Add backendRequest timeout support for Gateway API HTTPRoutes
+  [#1920](https://github.com/fluxcd/flagger/pull/1920)
+- Remove autoscaling/v2beta2 HorizontalPodAutoscaler fallback
+  [#1921](https://github.com/fluxcd/flagger/pull/1921)
+- Update Kubernetes packages to 1.36
+  [#1922](https://github.com/fluxcd/flagger/pull/1922)
+- Build with Go 1.26
+  [#1922](https://github.com/fluxcd/flagger/pull/1922)
+- Upgrade SignalFlow client dependency to v2
+  [#1936](https://github.com/fluxcd/flagger/pull/1936)
+- Update Go dependencies
+  [#1941](https://github.com/fluxcd/flagger/pull/1941)
+
+#### Fixes
+- Run post-rollout hooks when skipAnalysis is true
+  [#1918](https://github.com/fluxcd/flagger/pull/1918)
+- Update init container ConfigMap and Secret refs in primary workloads
+  [#1925](https://github.com/fluxcd/flagger/pull/1925)
+- Keep the canary serving traffic when primary promotion fails
+  [#1931](https://github.com/fluxcd/flagger/pull/1931)
+- Return finalizer readiness errors and retry finalization later
+  [#1939](https://github.com/fluxcd/flagger/pull/1939)
+
+## 1.43.0
+
+**Release date:** 2026-04-21
+
+This release comes with a new Kubernetes External Metrics provider, enhanced session
+affinity support for Istio and Gateway API, and various bug fixes.
+
+Flagger now supports the Kubernetes External Metrics API, enabling the use of the
+Datadog Cluster Agent or any other server implementing the Kubernetes External
+Metrics API for metric collection. For more information, please see the
+[External Metrics tutorial](https://docs.flagger.app/usage/metrics#kubernetes-external-metrics).
+
+Session affinity has been enhanced with support for setting a primary cookie name
+in Istio routers. This allows the primary deployment's traffic to be routed based
+on the session cookie while canary analysis is in progress. For more details, see
+the [Istio tutorial](https://docs.flagger.app/tutorials/istio-progressive-delivery#session-affinity).
+
+This release is built with Go 1.25. The Kubernetes dependencies have been updated
+to 1.35, and the Traefik API has been migrated from `traefik.containo.us` to
+`traefik.io`.
+
+#### Improvements
+- Add Kubernetes External Metrics provider
+  [#1863](https://github.com/fluxcd/flagger/pull/1863)
+- Add support for setting primary cookie name in Istio router
+  [#1861](https://github.com/fluxcd/flagger/pull/1861)
+- Add primarySessionAffinityCookie field to sessionAffinity for Gateway API
+  [#1858](https://github.com/fluxcd/flagger/pull/1858)
+- Set ingress class via ingressClassName for Contour HTTPProxy
+  [#1870](https://github.com/fluxcd/flagger/pull/1870)
+- Add additionalVolumeMounts support for Flagger chart
+  [#1880](https://github.com/fluxcd/flagger/pull/1880)
+- List valid mesh providers in CRD and help docs
+  [#1874](https://github.com/fluxcd/flagger/pull/1874)
+- Warn when mesh/metrics provider or canary target type isn't valid
+  [#1874](https://github.com/fluxcd/flagger/pull/1874)
+- Remove deprecated policy/v1beta1 API from PodDisruptionBudget templates
+  [#1885](https://github.com/fluxcd/flagger/pull/1885)
+- Update Kubernetes packages to 1.35
+  [#1901](https://github.com/fluxcd/flagger/pull/1901)
+- Update Traefik API from traefik.containo.us to traefik.io
+  [#1868](https://github.com/fluxcd/flagger/pull/1868)
+- Update Go dependencies
+  [#1900](https://github.com/fluxcd/flagger/pull/1900)
+- Gateway API: only add timeout when specified
+  [#1902](https://github.com/fluxcd/flagger/pull/1902)
+
+#### Fixes
+- Fix bug where CanaryWeight is reset to 0 during CanaryPhasePromoting
+  [#1851](https://github.com/fluxcd/flagger/pull/1851)
+- Fix MS Teams notifier to handle 202 status code
+  [#1887](https://github.com/fluxcd/flagger/pull/1887)
+- Include HTTP status code in Prometheus error responses
+  [#1878](https://github.com/fluxcd/flagger/pull/1878)
+- Fix Datadog metrics to provide HTTP status code on error
+  [#1858](https://github.com/fluxcd/flagger/pull/1858)
+- Fix Helm Chart compatibility with Prometheus v3.0+
+  [#1811](https://github.com/fluxcd/flagger/pull/1811)
+
 ## 1.42.0
 
 **Release date:** 2025-10-16
